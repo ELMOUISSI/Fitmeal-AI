@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-mist text-ink font-body antialiased transition-colors duration-300;
+}
+
+.dark body {
+  @apply bg-ink text-mist;
+}
+
+::selection {
+  @apply bg-sprout/30;
+}
+
+/* Focus visible cohérent pour l'accessibilité */
+:focus-visible {
+  outline: 2px solid theme("colors.sprout.DEFAULT");
+  outline-offset: 2px;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/70 dark:bg-white/5 backdrop-blur-md border border-black/5 dark:border-white/10;
+  }
+
+  .card {
+    @apply glass rounded-3xl shadow-card p-6;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink dark:bg-sprout text-mist dark:text-ink font-display font-medium px-6 py-3 transition-all hover:scale-[1.02] hover:shadow-glow active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full glass font-display font-medium px-6 py-3 transition-all hover:scale-[1.02] active:scale-[0.98];
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-white/5 px-4 py-3 text-sm outline-none focus:border-sprout transition-colors;
+  }
+
+  .label {
+    @apply block text-sm font-medium mb-1.5 opacity-70;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-sprout-dim dark:text-sprout;
+  }
+}

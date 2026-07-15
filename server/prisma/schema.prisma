@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ActivityLevel {
+  SEDENTARY // peu ou pas d'exercice
+  LIGHT // exercice léger 1-3j/semaine
+  MODERATE // exercice modéré 3-5j/semaine
+  ACTIVE // exercice intense 6-7j/semaine
+  VERY_ACTIVE // exercice très intense + travail physique
+}
+
+enum Goal {
+  LOSE_FAT
+  MAINTAIN
+  BUILD_MUSCLE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  password      String
+  age           Int?
+  height        Float?
+  weight        Float?
+  gender        Gender?
+  activityLevel ActivityLevel?
+  goal          Goal?
+  avatarUrl     String?
+
+  // Réservé pour l'intégration future de Stripe (SaaS / abonnements)
+  stripeCustomerId     String?   @unique
+  subscriptionStatus   String?
+  subscriptionPlan     String?
+  subscriptionRenewsAt DateTime?
+
+  orders      Order[]
+  analyses    AIAnalysis[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("users")
+}
+
+model Program {
+  id            String   @id @default(uuid())
+  name          String
+  description   String   @db.Text
+  calories      Int
+  protein       Int
+  carbs         Int
+  fat           Int
+  pricePerWeek  Float
+  mealCount     Int
+  durationWeeks Int      @default(4)
+  goal          Goal
+  imageUrl      String?
+  isActive      Boolean  @default(true)
+
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("programs")
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programId String
+  program   Program     @relation(fields: [programId], references: [id])
+  status    OrderStatus @default(PENDING)
+  price     Float
+
+  // Réservé pour Stripe
+  stripePaymentIntentId String?
+  stripeCheckoutId      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("orders")
+}
+
+model AIAnalysis {
+  id                  String   @id @default(uuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recommendedCalories Int
+  recommendedProgram  String
+  goal                String
+  protein             String?
+  carbs               String?
+  fat                 String?
+  tips                Json // tableau de chaînes stocké en JSON (MySQL ne supporte pas String[] nativement)
+  reason              String   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@map("ai_analyses")
+}
